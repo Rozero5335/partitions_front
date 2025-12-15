@@ -8,30 +8,40 @@ import {
   Spinner,
   Alert,
 } from "react-bootstrap";
+// Redux хуки
+import { useSelector, useDispatch } from "react-redux";
+import type { RootState } from "../store/store";
+import { setSearchQuery } from "../store/filterSlice";
+
 import PartitionCard from "../components/PartitionCard";
 import BreadCrumbs from "../components/BreadCrumbs";
-// Импортируем getCartMock вместо getCartInfo
 import { getPartitions, getCartMock } from "../modules/api";
 import type { Partition } from "../modules/types";
 
 export default function PartitionsPage() {
   const [partitions, setPartitions] = useState<Partition[]>([]);
   const [loading, setLoading] = useState(true);
-  const [cartCount, setCartCount] = useState(0); // Сюда прилетит 0 из мока
-  const [titleSearch, setTitleSearch] = useState("");
+  const [cartCount, setCartCount] = useState(0);
+
+  // 1. Достаем значение поиска из Redux
+  const titleSearch = useSelector(
+    (state: RootState) => state.filter.searchQuery
+  );
+  // 2. Получаем dispatch для изменения стора
+  const dispatch = useDispatch();
 
   const fetchData = async (queryOverride?: string) => {
     setLoading(true);
+    // Берем или переданный аргумент, или значение из Redux
     const query = queryOverride !== undefined ? queryOverride : titleSearch;
 
     try {
       const [data, cart] = await Promise.all([
         getPartitions(query, ""),
-        // ВЫЗЫВАЕМ НОВЫЙ MOCK МЕТОД
         getCartMock(),
       ]);
       setPartitions(data);
-      setCartCount(cart.items_count); // Установит 0
+      setCartCount(cart.items_count);
     } catch (e) {
       console.error(e);
     } finally {
@@ -40,6 +50,7 @@ export default function PartitionsPage() {
   };
 
   useEffect(() => {
+    // При загрузке страницы используем сохраненный в Redux поиск
     fetchData();
   }, []);
 
@@ -50,7 +61,10 @@ export default function PartitionsPage() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
-    setTitleSearch(val);
+
+    // 3. Отправляем изменения в Redux
+    dispatch(setSearchQuery(val));
+
     if (val === "") {
       fetchData("");
     }
@@ -62,8 +76,6 @@ export default function PartitionsPage() {
 
       <div className="d-flex justify-content-between align-items-center mb-4 mt-3">
         <h2 className="mb-0">Каталог решений</h2>
-
-        {/* КНОПКА теперь показывает данные из MOCK метода (0) */}
         <Button variant="primary" disabled>
           🛒 Корзина{" "}
           <span className="badge bg-light text-dark ms-1">{cartCount}</span>
@@ -78,7 +90,7 @@ export default function PartitionsPage() {
           <Col md={10}>
             <Form.Control
               placeholder="Поиск по названию..."
-              value={titleSearch}
+              value={titleSearch} // Значение из Redux
               onChange={handleInputChange}
             />
           </Col>
@@ -97,6 +109,7 @@ export default function PartitionsPage() {
       ) : partitions.length === 0 ? (
         <Alert variant="info">Перегородок по вашему запросу не найдено.</Alert>
       ) : (
+        // АДАПТИВНОСТЬ: xs=1 (телефон), md=2 (планшет), lg=3 (десктоп)
         <Row xs={1} md={2} lg={3} className="g-4">
           {partitions.map((p) => (
             <Col key={p.id}>
