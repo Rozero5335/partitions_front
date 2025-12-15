@@ -1,0 +1,56 @@
+:root {
+  --primary-bg: #f8f9fa;
+  --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --accent-color: #2c3e50;
+}
+
+body {
+  background-color: var(--primary-bg);
+  min-height: 100vh;
+}
+
+/* Стили для карточек */
+.partition-card {
+  transition: transform 0.2s;
+  height: 100%;
+  border: none;
+  box-shadow: var(--card-shadow);
+}
+
+.partition-card:hover {
+  transform: translateY(-5px);
+}
+
+.card-img-top {
+  height: 200px;
+  object-fit: cover;
+}
+
+/* Спецификации в карточке */
+.specs-list {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 1rem;
+}
+
+.spec-item {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed #ddd;
+  padding: 4px 0;
+}
+
+/* Главная страница */
+.hero-section {
+  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+    url("https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=2000&auto=format&fit=crop");
+  background-size: cover;
+  background-position: center;
+  color: white;
+  height: calc(100vh - 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
