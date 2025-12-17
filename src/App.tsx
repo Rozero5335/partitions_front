@@ -5,9 +5,14 @@ import PartitionsPage from "./pages/PartitionsPage";
 import PartitionDetailPage from "./pages/PartitionDetailPage";
 import { ROUTES } from "./Routes";
 
+// Должно совпадать с тем, что в vite.config.ts
+const REPO_NAME = "partition-frontend";
+const BASE_PATH = import.meta.env.PROD ? `/${REPO_NAME}/` : "/";
+
 function App() {
   return (
-    <BrowserRouter>
+    // basename — ключевой момент, чтобы роутинг работал на GitHub Pages
+    <BrowserRouter basename={BASE_PATH}>
       <Header />
       <main>
         <Routes>
@@ -17,7 +22,7 @@ function App() {
             path={ROUTES.PARTITION_DETAIL}
             element={<PartitionDetailPage />}
           />
-          {/* Fallback */}
+          {/* Fallback для неизвестных путей */}
           <Route path="*" element={<HomePage />} />
         </Routes>
       </main>
